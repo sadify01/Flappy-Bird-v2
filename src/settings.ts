@@ -1,33 +1,51 @@
-/** Port of the pygame settings. Speeds that were multiplied by `dt` are per 165 Hz step. */
+/** Art is authored at 1x and drawn at this scale. */
 export const SPRITE_SCALE = 4;
 
-export const GAME_WIDTH = 138 * SPRITE_SCALE;
-export const GAME_HEIGHT = 256 * 3.5;
+/** Logical playfield width. Height follows the screen so the game fills a phone. */
+export const DESIGN_WIDTH = 138 * SPRITE_SCALE;
+export const MIN_WORLD_HEIGHT = 256 * 3.5;
 
 export const PIPE_WIDTH = 26 * SPRITE_SCALE;
-export const PIPE_HEIGHT = 160 * SPRITE_SCALE;
-export const SPACE_SIZE = GAME_HEIGHT / 4;
+/** Lip of the pipe sprite, in source pixels. The shaft is tiled separately so long pipes stay crisp. */
+export const PIPE_CAP_SOURCE = 13;
+export const PIPE_CAP_HEIGHT = PIPE_CAP_SOURCE * SPRITE_SCALE;
 
-export const BACKGROUND_WIDTH = 138 * SPRITE_SCALE;
-export const BACKGROUND_HEIGHT = 256 * SPRITE_SCALE;
-
-export const REFRESH_RATE = 165;
-export const DT = 60 / REFRESH_RATE;
-export const STEP_MS = 1000 / REFRESH_RATE;
+/** Opening between the pipes. Matches the old quarter-screen gap on a 896px world. */
+export const GAP_SIZE = 216;
+export const GAP_MARGIN_TOP = 150;
+export const GAP_MARGIN_BOTTOM = 148;
+/** Distance from one pipe's left edge to the next. */
+export const PIPE_SPACING = 360;
 
 export const BIRD_WIDTH = 17 * SPRITE_SCALE;
 export const BIRD_HEIGHT = 12 * SPRITE_SCALE;
 
-export const GRAVITY = 0.1;
-export const FLAP_VELOCITY = -5;
-export const MAX_FALL_SPEED = 12;
-export const SCROLL_SPEED = 5;
+/**
+ * The pygame loop stepped at 165 Hz. These are the same speeds in pixels per second,
+ * so a 60 Hz and a 120 Hz screen travel the same distance.
+ */
+const LEGACY_FRAME = 1 / 165;
+export const GRAVITY = 0.1 / LEGACY_FRAME / LEGACY_FRAME;
+export const FLAP_VELOCITY = -5 / LEGACY_FRAME;
+export const MAX_FALL_SPEED = 12 / LEGACY_FRAME;
+export const SCROLL_SPEED = 5 * 60;
+export const PITCH_HOLD = 90 * LEGACY_FRAME;
+export const PITCH_SPEED = 6 * 60;
+export const WING_FRAME_TIME = 5 / 60;
 
+/** How much of the ground image stays on screen. */
+export const GROUND_VISIBLE = 112;
 export const LAND_WIDTH = 168 * SPRITE_SCALE;
 export const LAND_HEIGHT = 56 * SPRITE_SCALE;
-export const LAND_Y = GAME_HEIGHT - GAME_HEIGHT / 8;
-
-export const BIRD_START_X = GAME_WIDTH / (7 / 2);
-export const BIRD_START_Y = GAME_HEIGHT / 2;
 
 export const SKY_COLOR = '#54c0c9';
+
+export function worldSize(screenWidth: number, screenHeight: number): { width: number; height: number } {
+  const aspect = screenWidth / Math.max(1, screenHeight);
+  const height = Math.max(MIN_WORLD_HEIGHT, Math.round(DESIGN_WIDTH / aspect));
+  return { width: DESIGN_WIDTH, height };
+}
+
+export function groundY(worldHeight: number): number {
+  return worldHeight - GROUND_VISIBLE;
+}

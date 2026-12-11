@@ -13,8 +13,3 @@ export function intersects(a: Rect, b: Rect): boolean {
     a.y + a.height > b.y
   );
 }
-
-/** Inclusive integer range, matching Python's random.randint. */
-export function randomInt(min: number, max: number, random: () => number = Math.random): number {
-  return Math.floor(random() * (max - min + 1)) + min;
-}
