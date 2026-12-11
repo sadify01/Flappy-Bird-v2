@@ -1,4 +1,4 @@
-import { Capacitor } from '@capacitor/core';
+import { Capacitor, SystemBars } from '@capacitor/core';
 import { App } from '@capacitor/app';
 import { ScreenOrientation } from '@capacitor/screen-orientation';
 import { StatusBar } from '@capacitor/status-bar';
@@ -8,6 +8,7 @@ export async function configureNativeShell(): Promise<void> {
     return;
   }
 
+  await SystemBars.hide().catch(() => undefined);
   await StatusBar.setOverlaysWebView({ overlay: true }).catch(() => undefined);
   await StatusBar.hide().catch(() => undefined);
   await ScreenOrientation.lock({ orientation: 'portrait' }).catch(() => undefined);

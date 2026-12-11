@@ -5,8 +5,25 @@ import { configureNativeShell } from './native';
 
 void configureNativeShell();
 
-const view = (): { width: number; height: number } => worldSize(window.innerWidth, window.innerHeight);
-const initial = view();
+const frame = document.getElementById('game');
+
+/** Size the container to the visible screen, then match the playfield to that aspect. */
+function screenBox(): { width: number; height: number } {
+  const viewport = window.visualViewport;
+  const width = Math.max(1, Math.round(viewport?.width ?? window.innerWidth));
+  const height = Math.max(1, Math.round(viewport?.height ?? window.innerHeight));
+  if (frame) {
+    frame.style.left = `${viewport?.offsetLeft ?? 0}px`;
+    frame.style.top = `${viewport?.offsetTop ?? 0}px`;
+    frame.style.right = 'auto';
+    frame.style.bottom = 'auto';
+    frame.style.width = `${width}px`;
+    frame.style.height = `${height}px`;
+  }
+  return worldSize(width, height);
+}
+
+const initial = screenBox();
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -22,8 +39,8 @@ const game = new Phaser.Game({
     target: 240,
   },
   scale: {
-    mode: Phaser.Scale.FIT,
-    autoCenter: Phaser.Scale.CENTER_BOTH,
+    mode: Phaser.Scale.NONE,
+    autoCenter: Phaser.Scale.NO_CENTER,
     width: initial.width,
     height: initial.height,
   },
@@ -43,11 +60,15 @@ const game = new Phaser.Game({
   scene: [GameScene],
 });
 
-window.addEventListener('resize', () => {
-  const size = view();
+function relayout(): void {
+  const size = screenBox();
   game.scale.resize(size.width, size.height);
   const scene = game.scene.getScene('game') as GameScene | undefined;
   if (scene?.scene.isActive()) {
     scene.relayout(size.width, size.height);
   }
-});
+}
+
+window.addEventListener('resize', relayout);
+window.visualViewport?.addEventListener('resize', relayout);
+window.visualViewport?.addEventListener('scroll', relayout);

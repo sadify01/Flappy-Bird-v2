@@ -6,6 +6,7 @@ import {
   GAP_SIZE,
   GRAVITY,
   MAX_FALL_SPEED,
+  DESIGN_WIDTH,
   MIN_WORLD_HEIGHT,
   PIPE_SPACING,
   PIPE_WIDTH,
@@ -130,10 +131,16 @@ describe('World', () => {
 });
 
 describe('layout', () => {
-  it('grows the world to the phone aspect so the playfield fills the screen', () => {
+  it('matches the phone aspect so the playfield fills the screen', () => {
     const phone = worldSize(390, 844);
-    expect(phone.width).toBe(552);
-    expect(phone.height).toBeGreaterThan(MIN_WORLD_HEIGHT);
-    expect(phone.width / phone.height).toBeCloseTo(390 / 844, 2);
+    expect(phone.width).toBe(DESIGN_WIDTH);
+    expect(phone.width).toBeLessThan(552);
+    expect(Math.abs(phone.height - (phone.width * 844) / 390)).toBeLessThan(0.5);
+  });
+
+  it('matches a short window instead of forcing a taller playfield', () => {
+    const short = worldSize(1200, 700);
+    expect(short.height).toBeLessThan(MIN_WORLD_HEIGHT);
+    expect(Math.abs(short.height - (short.width * 700) / 1200)).toBeLessThan(0.5);
   });
 });

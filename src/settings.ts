@@ -1,8 +1,13 @@
 /** Art is authored at 1x and drawn at this scale. */
 export const SPRITE_SCALE = 4;
 
-/** Logical playfield width. Height follows the screen so the game fills a phone. */
-export const DESIGN_WIDTH = 138 * SPRITE_SCALE;
+/**
+ * The sky art is 138px wide. Drawing the playfield a bit narrower than that
+ * 4x width makes the bird, pipes, and ground larger on the phone.
+ */
+export const ZOOM = 1.28;
+export const DESIGN_WIDTH = Math.round((138 * SPRITE_SCALE) / ZOOM);
+/** Height used by the simulation tests. A phone grows taller than this. */
 export const MIN_WORLD_HEIGHT = 256 * 3.5;
 
 export const PIPE_WIDTH = 26 * SPRITE_SCALE;
@@ -41,9 +46,9 @@ export const LAND_HEIGHT = 56 * SPRITE_SCALE;
 export const SKY_COLOR = '#54c0c9';
 
 export function worldSize(screenWidth: number, screenHeight: number): { width: number; height: number } {
-  const aspect = screenWidth / Math.max(1, screenHeight);
-  const height = Math.max(MIN_WORLD_HEIGHT, Math.round(DESIGN_WIDTH / aspect));
-  return { width: DESIGN_WIDTH, height };
+  const width = DESIGN_WIDTH;
+  const height = Math.max(1, Math.round((width * screenHeight) / Math.max(1, screenWidth)));
+  return { width, height };
 }
 
 export function groundY(worldHeight: number): number {

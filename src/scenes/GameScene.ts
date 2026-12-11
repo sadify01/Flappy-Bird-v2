@@ -141,6 +141,7 @@ export class GameScene extends Phaser.Scene {
   relayout(width: number, height: number): void {
     this.world.resize(width, height);
     this.layoutHud();
+    this.shownScore = null;
     this.sync();
   }
 
@@ -182,11 +183,14 @@ export class GameScene extends Phaser.Scene {
 
   private layoutHud(): void {
     const { width, height, floorY } = this.world;
-    this.sky.setDisplaySize(138 * SPRITE_SCALE, 208 * SPRITE_SCALE);
-    this.sky.setPosition(0, floorY + 20);
-    this.logo.setPosition(width / 2, height * 0.2);
-    this.getReady.setPosition(width / 2, height * 0.34);
-    this.gameOver.setPosition(width / 2, height * 0.28);
+    const skyScale = Math.max(SPRITE_SCALE, width / 138);
+    const skyWidth = 138 * skyScale;
+    const skyHeight = 208 * skyScale;
+    this.sky.setDisplaySize(skyWidth, skyHeight);
+    this.sky.setPosition((width - skyWidth) / 2, floorY + 20);
+    this.logo.setPosition(width / 2, height * 0.22);
+    this.getReady.setPosition(width / 2, height * 0.38);
+    this.gameOver.setPosition(width / 2, height * 0.32);
   }
 
   private sync(): void {
@@ -202,7 +206,7 @@ export class GameScene extends Phaser.Scene {
     this.syncPipes();
 
     this.landA.setPosition(land.x, floorY);
-    this.landB.setPosition(land.x + LAND_WIDTH, floorY);
+    this.landB.setPosition(land.x + LAND_WIDTH - 2, floorY);
 
     const showReady = phase === 'ready';
     this.logo.setVisible(showReady);
@@ -256,7 +260,7 @@ export class GameScene extends Phaser.Scene {
       }
       digit.setTexture(`digit-${score[index]}`);
       digit.setScale(SPRITE_SCALE);
-      digit.setPosition(x, 64);
+      digit.setPosition(x, Math.max(72, Math.round(this.world.height * 0.06)));
       digit.setVisible(true);
       x += widths[index] + gap;
     });

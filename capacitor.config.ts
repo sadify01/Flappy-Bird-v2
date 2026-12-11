@@ -9,6 +9,11 @@ const config: CapacitorConfig = {
     allowMixedContent: false,
   },
   plugins: {
+    SystemBars: {
+      // Padding the WebView for the navigation bar leaves a sky-colored strip under the ground.
+      insetsHandling: 'disable',
+      hidden: true,
+    },
     StatusBar: {
       overlaysWebView: true,
       backgroundColor: '#54c0c9',
